@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>World Journey Walker</title>
+<meta name="theme-color" content="#0a0e27">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WJ Walker">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+/* ── Variables ── */
+:root {
+  --bg:         #0a0e27;
+  --card:       #131836;
+  --card2:      #1a2040;
+  --accent:     #4f46e5;
+  --accent-l:   #818cf8;
+  --gold:       #f59e0b;
+  --gold-l:     #fcd34d;
+  --green:      #22c55e;
+  --green-d:    #16a34a;
+  --red:        #ef4444;
+  --red-d:      #dc2626;
+  --text:       #f1f5f9;
+  --muted:      #94a3b8;
+  --dim:        #4b5563;
+  --border:     rgba(255,255,255,0.07);
+  --r:          16px;
+  --r-sm:       10px;
+}
+
+/* ── Reset ── */
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html { height:100%; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ── Header ── */
+.hdr {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: linear-gradient(160deg, #150d3a 0%, #0a0e27 100%);
+  border-bottom: 1px solid var(--border);
+  padding: env(safe-area-inset-top, 0px) 18px 0;
+}
+
+.hdr-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0 10px;
+}
+
+.app-name {
+  font-size: 17px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent-l) 0%, var(--gold-l) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.3px;
+}
+
+.km-badge {
+  background: rgba(79,70,229,0.18);
+  border: 1px solid rgba(129,140,248,0.35);
+  border-radius: 100px;
+  padding: 5px 13px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-l);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: rgba(255,255,255,0.04);
+  border-radius: var(--r) var(--r) 0 0;
+  padding: 5px 5px 0;
+  margin-top: 4px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 9px 6px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: var(--r-sm) var(--r-sm) 0 0;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s, color 0.2s;
+}
+
+.tab-btn.active {
+  background: var(--card);
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* ── Content ── */
+.content {
+  padding: 14px 16px calc(40px + env(safe-area-inset-bottom, 0px));
+}
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── Card ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.card-hdr {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 13px 18px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.card-body { padding: 16px 18px; }
+
+/* ── Journey Card ── */
+.journey-card {
+  background: linear-gradient(145deg, #1c1248 0%, #131836 65%);
+  border-color: rgba(79,70,229,0.25);
+}
+
+.cur-city {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.city-flag { font-size: 52px; line-height: 1; }
+
+.city-name {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+  margin-bottom: 3px;
+}
+
+.city-sub {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Progress */
+.prog-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 7px;
+}
+
+.prog-from { color: var(--accent-l); font-weight: 600; }
+.prog-to   { color: var(--gold);     font-weight: 600; }
+
+.prog-track {
+  height: 8px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 4px;
+  overflow: visible;
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+  border-radius: 4px;
+  transition: width 0.7s cubic-bezier(0.4,0,0.2,1);
+  position: relative;
+  min-width: 0;
+}
+
+.prog-fill::after {
+  content: '';
+  position: absolute;
+  right: -7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  box-shadow: 0 0 10px rgba(245,158,11,0.7);
+  display: none;
+}
+
+.prog-fill.has-progress::after { display: block; }
+
+.prog-text {
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.prog-text strong { color: var(--gold); }
+
+/* Route dots */
+.route-dots {
+  display: flex;
+  gap: 2px;
+  margin-top: 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.route-dots::-webkit-scrollbar { display: none; }
+
+.rdot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+  min-width: 34px;
+  opacity: 0.3;
+  transition: opacity 0.4s;
+}
+.rdot.reached { opacity: 0.75; }
+.rdot.current { opacity: 1; }
+
+.rdot-flag { font-size: 20px; line-height: 1; }
+.rdot-name {
+  font-size: 9px;
+  color: var(--muted);
+  white-space: nowrap;
+  max-width: 34px;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rdot.current .rdot-name { color: var(--accent-l); font-weight: 700; }
+.rdot.reached .rdot-flag  { filter: drop-shadow(0 0 5px rgba(245,158,11,0.6)); }
+
+/* ── Stats ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  border-radius: calc(var(--r) - 1px);
+  overflow: hidden;
+}
+
+.stat {
+  background: var(--card);
+  padding: 15px 12px;
+  text-align: center;
+}
+
+.stat-val {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 3px;
+}
+
+.stat-lbl {
+  font-size: 10px;
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ── GPS Card ── */
+.gps-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.gps-ind {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.gps-dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--dim);
+  flex-shrink: 0;
+}
+
+.gps-dot.on {
+  background: var(--green);
+  animation: pulse 1.6s ease infinite;
+}
+
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0   rgba(34,197,94,0.5); }
+  70%  { box-shadow: 0 0 0 9px rgba(34,197,94,0); }
+  100% { box-shadow: 0 0 0 0   rgba(34,197,94,0); }
+}
+
+.gps-acc { font-size: 12px; color: var(--dim); }
+
+.live-wrap {
+  text-align: center;
+  padding: 18px 0 22px;
+}
+
+.live-num {
+  font-size: 56px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  background: linear-gradient(135deg, var(--green), #4ade80);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.live-unit { font-size: 22px; font-weight: 600; color: var(--muted); margin-left: 3px; }
+
+.live-hint {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.gps-btns { display: flex; gap: 10px; }
+
+/* Timer */
+.session-timer {
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+  display: none;
+}
+.session-timer.on { display: block; }
+
+/* ── Manual Input ── */
+.inp-row { display: flex; gap: 10px; }
+
+.km-input {
+  flex: 1;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 14px 15px;
+  font-size: 17px;
+  color: var(--text);
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+
+.km-input:focus { border-color: var(--accent); }
+.km-input::placeholder { color: var(--dim); font-size: 15px; }
+
+/* ── Buttons ── */
+.btn {
+  padding: 14px 18px;
+  border: none;
+  border-radius: var(--r-sm);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: opacity 0.15s, transform 0.12s;
+  flex: 1;
+  white-space: nowrap;
+}
+
+.btn:active { transform: scale(0.96); opacity: 0.85; }
+
+.btn-green  { background: linear-gradient(135deg, var(--green-d), var(--green)); color: #fff; box-shadow: 0 4px 14px rgba(34,197,94,0.28); }
+.btn-red    { background: linear-gradient(135deg, var(--red-d), var(--red));   color: #fff; }
+.btn-ghost  { background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--muted); }
+.btn-accent { background: linear-gradient(135deg, var(--accent), #7c3aed); color: #fff; box-shadow: 0 4px 14px rgba(79,70,229,0.3); }
+.btn-gold   { background: linear-gradient(135deg, #d97706, var(--gold)); color: #fff; box-shadow: 0 4px 14px rgba(245,158,11,0.3); }
+.btn-sm     { padding: 6px 14px; font-size: 12px; flex: none; }
+
+/* ── History ── */
+.hist-empty {
+  text-align: center;
+  padding: 44px 20px;
+  color: var(--dim);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.hist-empty .ei { font-size: 44px; display: block; margin-bottom: 12px; }
+
+.hist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.hist-item:last-child { border-bottom: none; }
+
+.hist-icon { font-size: 26px; flex-shrink: 0; padding-top: 1px; }
+
+.hist-info { flex: 1; min-width: 0; }
+.hist-date { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+.hist-km   { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.hist-cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.city-badge {
+  background: rgba(79,70,229,0.15);
+  border: 1px solid rgba(129,140,248,0.3);
+  border-radius: 100px;
+  padding: 2px 9px;
+  font-size: 11px;
+  color: var(--accent-l);
+  font-weight: 600;
+}
+
+.hist-type { font-size: 11px; color: var(--dim); margin-top: 3px; }
+
+.del-btn {
+  background: none; border: none;
+  color: var(--dim);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+  transition: color 0.2s, background 0.2s;
+  flex-shrink: 0;
+  line-height: 1;
+  margin-top: 2px;
+}
+.del-btn:hover { color: var(--red); background: rgba(239,68,68,0.1); }
+
+/* ── Achievement Overlay ── */
+.ach-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fade-in 0.25s ease;
+}
+
+@keyframes fade-in { from { opacity:0; } to { opacity:1; } }
+
+.ach-card {
+  background: linear-gradient(145deg, #1e1256, #131836);
+  border: 1px solid rgba(245,158,11,0.35);
+  border-radius: 24px;
+  padding: 40px 28px 32px;
+  text-align: center;
+  width: min(340px, 90vw);
+  animation: pop-in 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+  position: relative;
+  overflow: hidden;
+}
+
+@keyframes pop-in {
+  from { transform: scale(0.65); opacity: 0; }
+  to   { transform: scale(1);    opacity: 1; }
+}
+
+.ach-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 20%, rgba(245,158,11,0.18), transparent 68%);
+  pointer-events: none;
+}
+
+.ach-stars {
+  font-size: 22px;
+  letter-spacing: 5px;
+  margin-bottom: 12px;
+}
+
+.ach-flag  { font-size: 76px; display: block; margin-bottom: 10px; }
+.ach-label { font-size: 12px; color: var(--gold); font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px; }
+.ach-city  { font-size: 34px; font-weight: 800; margin-bottom: 6px; }
+.ach-sub   { font-size: 14px; color: var(--muted); margin-bottom: 28px; line-height: 1.5; }
+
+/* ── Confetti ── */
+.confetti-wrap {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  overflow: hidden;
+}
+
+.cpiece {
+  position: absolute;
+  top: -12px;
+  animation: fall linear forwards;
+  border-radius: 2px;
+}
+
+@keyframes fall {
+  to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+}
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: #1e2240;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 100px;
+  padding: 11px 22px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  z-index: 900;
+  transition: transform 0.3s cubic-bezier(0.175,0.885,0.32,1.275);
+  white-space: nowrap;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  max-width: 90vw;
+  text-align: center;
+}
+
+.toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- Achievement Overlay -->
+<div class="ach-overlay" id="achOverlay" style="display:none" onclick="if(event.target===this)closeAch()">
+  <div class="ach-card">
+    <div class="ach-glow"></div>
+    <div class="ach-stars">⭐ ⭐ ⭐</div>
+    <span class="ach-flag" id="achFlag">🇰🇷</span>
+    <div class="ach-label">🎉 到着しました！</div>
+    <div class="ach-city" id="achCity">ソウル</div>
+    <div class="ach-sub"  id="achSub">累積 300 km 達成！</div>
+    <button class="btn btn-gold" onclick="closeAch()" style="width:100%">続けて旅する ✈️</button>
+  </div>
+</div>
+
+<!-- Confetti -->
+<div class="confetti-wrap" id="confetti"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Header -->
+<header class="hdr">
+  <div class="hdr-top">
+    <div class="app-name">🌍 World Journey Walker</div>
+    <div class="km-badge" id="kmBadge">0.00 km</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="goTab('home')">🏠 ホーム</button>
+    <button class="tab-btn"        onclick="goTab('hist')">📋 履歴</button>
+  </div>
+</header>
+
+<!-- Content -->
+<div class="content">
+
+  <!-- ═══ HOME ═══ -->
+  <div class="panel active" id="panel-home">
+
+    <!-- Journey card -->
+    <div class="card journey-card">
+      <div class="card-body">
+        <div class="cur-city">
+          <div class="city-flag" id="curFlag">🇯🇵</div>
+          <div>
+            <div class="city-name" id="curCity">東京</div>
+            <div class="city-sub"  id="curSub">スタート地点</div>
+          </div>
+        </div>
+        <div>
+          <div class="prog-labels">
+            <span class="prog-from" id="progFrom">🇯🇵 東京</span>
+            <span class="prog-to"   id="progTo">🇰🇷 ソウル</span>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill" id="progFill" style="width:0%"></div>
+          </div>
+          <div class="prog-text" id="progText">次の目的地まで <strong>300</strong> km</div>
+        </div>
+        <div class="route-dots" id="routeDots"></div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="card">
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="stat-val" id="stTotal">0.00</div>
+          <div class="stat-lbl">合計 km</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="stCities">0</div>
+          <div class="stat-lbl">到達都市</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="stSessions">0</div>
+          <div class="stat-lbl">記録回数</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="stAvg">0.00</div>
+          <div class="stat-lbl">平均 km/回</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GPS -->
+    <div class="card">
+      <div class="card-hdr">📍 GPS記録</div>
+      <div class="card-body">
+        <div class="gps-bar">
+          <div class="gps-ind">
+            <div class="gps-dot" id="gpsDot"></div>
+            <span id="gpsStatus">待機中</span>
+          </div>
+          <div class="gps-acc" id="gpsAcc"></div>
+        </div>
+        <div class="session-timer" id="timer">00:00</div>
+        <div class="live-wrap">
+          <span class="live-num" id="liveKm">0.000</span><span class="live-unit">km</span>
+          <div class="live-hint" id="liveHint">GPS開始 で計測を始める</div>
+        </div>
+        <div class="gps-btns" id="gpsBtns">
+          <button class="btn btn-green" onclick="startGPS()">▶ GPS開始</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manual -->
+    <div class="card">
+      <div class="card-hdr">✏️ 手動入力</div>
+      <div class="card-body">
+        <div class="inp-row">
+          <input class="km-input" id="manInput" type="number"
+                 placeholder="距離を入力 (km)" step="0.01" min="0.01" max="999" inputmode="decimal">
+          <button class="btn btn-accent" onclick="addManual()" style="flex:none;padding:14px 20px">追加</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /home -->
+
+  <!-- ═══ HISTORY ═══ -->
+  <div class="panel" id="panel-hist">
+    <div class="card">
+      <div class="card-hdr">
+        📋 記録履歴
+        <button class="btn btn-ghost btn-sm" onclick="clearAll()" style="margin-left:auto">全リセット</button>
+      </div>
+      <div id="histList">
+        <div class="hist-empty"><span class="ei">🚶</span>まだ記録がありません。<br>歩いて世界を旅しよう！</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<script>
+/* ═══ CONSTANTS ═══ */
+const ROUTES = [
+  { km:     0, flag:'🇯🇵', city:'東京',        sub:'スタート地点' },
+  { km:   300, flag:'🇰🇷', city:'ソウル',       sub:'韓国 · 300 km' },
+  { km:  1000, flag:'🇨🇳', city:'上海',         sub:'中国 · 1,000 km' },
+  { km:  2300, flag:'🇹🇭', city:'バンコク',     sub:'タイ · 2,300 km' },
+  { km:  5800, flag:'🇦🇪', city:'ドバイ',       sub:'UAE · 5,800 km' },
+  { km:  9700, flag:'🇩🇪', city:'ベルリン',     sub:'ドイツ · 9,700 km' },
+  { km: 10800, flag:'🇫🇷', city:'パリ',         sub:'フランス · 10,800 km' },
+  { km: 11000, flag:'🇬🇧', city:'ロンドン',     sub:'イギリス · 11,000 km' },
+  { km: 15000, flag:'🇺🇸', city:'ニューヨーク', sub:'アメリカ · 15,000 km' },
+  { km: 20000, flag:'🌏',  city:'世界一周達成！', sub:'20,000 km の旅が完結！' },
+];
+
+/* ═══ STATE ═══ */
+let data       = load();
+let watchId    = null;
+let lastPos    = null;
+let sessionKm  = 0;
+let tracking   = false;
+let timerInt   = null;
+let timerSec   = 0;
+let achQueue   = [];
+let achBusy    = false;
+
+/* ═══ STORAGE ═══ */
+function load() {
+  try { return JSON.parse(localStorage.getItem('wjw')) || { total:0, records:[] }; }
+  catch { return { total:0, records:[] }; }
+}
+function save() { localStorage.setItem('wjw', JSON.stringify(data)); }
+
+/* ═══ HAVERSINE ═══ */
+function haversine(la1, lo1, la2, lo2) {
+  const R = 6371, dLa = (la2-la1)*Math.PI/180, dLo = (lo2-lo1)*Math.PI/180;
+  const a = Math.sin(dLa/2)**2 + Math.cos(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.sin(dLo/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+/* ═══ GPS ═══ */
+function startGPS() {
+  if (!navigator.geolocation) { toast('❌ GPSがサポートされていません'); return; }
+  sessionKm = 0; lastPos = null; tracking = true;
+  timerSec = 0;
+  document.getElementById('liveKm').textContent = '0.000';
+  document.getElementById('liveHint').textContent = '位置を取得しています…';
+  document.getElementById('gpsDot').classList.add('on');
+  document.getElementById('gpsStatus').textContent = '取得中…';
+  document.getElementById('timer').classList.add('on');
+  timerInt = setInterval(() => {
+    timerSec++;
+    const m = String(Math.floor(timerSec/60)).padStart(2,'0');
+    const s = String(timerSec%60).padStart(2,'0');
+    document.getElementById('timer').textContent = m + ':' + s;
+  }, 1000);
+  renderGpsBtns('tracking');
+  watchId = navigator.geolocation.watchPosition(onPos, onErr, {
+    enableHighAccuracy: true, timeout: 15000, maximumAge: 0
+  });
+}
+
+function onPos(p) {
+  if (!tracking) return;
+  const { latitude:la, longitude:lo, accuracy:acc } = p.coords;
+  document.getElementById('gpsStatus').textContent = '計測中';
+  document.getElementById('gpsAcc').textContent = `精度 ±${Math.round(acc)} m`;
+  if (acc > 60) return; // skip inaccurate readings
+  if (lastPos) {
+    const dt = (p.timestamp - lastPos.t) / 1000; // seconds
+    if (dt < 0.5) return;
+    const d = haversine(lastPos.la, lastPos.lo, la, lo);
+    const spd = d / (dt / 3600); // km/h
+    if (d > 0.004 && spd < 35) { // >4m movement, <35km/h (generous for running)
+      sessionKm += d;
+      document.getElementById('liveKm').textContent = sessionKm.toFixed(3);
+      document.getElementById('liveHint').textContent = '計測中…';
+    }
+  }
+  lastPos = { la, lo, t: p.timestamp };
+}
+
+function onErr(e) {
+  const msgs = { 1:'位置情報へのアクセスが拒否されました', 2:'GPS信号を取得できません', 3:'タイムアウト' };
+  toast('❌ ' + (msgs[e.code] || 'GPSエラー'));
+  resetGPS(false);
+}
+
+function pauseGPS() {
+  if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+  clearInterval(timerInt);
+  document.getElementById('gpsDot').classList.remove('on');
+  document.getElementById('gpsStatus').textContent = '一時停止';
+  renderGpsBtns('paused');
+}
+
+function resumeGPS() {
+  document.getElementById('gpsDot').classList.add('on');
+  document.getElementById('gpsStatus').textContent = '計測中';
+  timerInt = setInterval(() => {
+    timerSec++;
+    const m = String(Math.floor(timerSec/60)).padStart(2,'0');
+    const s = String(timerSec%60).padStart(2,'0');
+    document.getElementById('timer').textContent = m + ':' + s;
+  }, 1000);
+  renderGpsBtns('tracking');
+  watchId = navigator.geolocation.watchPosition(onPos, onErr, {
+    enableHighAccuracy: true, timeout: 15000, maximumAge: 0
+  });
+}
+
+function stopGPS() {
+  if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+  const km = sessionKm;
+  resetGPS(false);
+  if (km < 0.01) { toast('⚠️ 距離が短すぎます（最低 10m）'); return; }
+  addRecord(km, 'gps');
+}
+
+function resetGPS(full = true) {
+  tracking = false; sessionKm = 0; lastPos = null;
+  clearInterval(timerInt); timerSec = 0;
+  document.getElementById('gpsDot').classList.remove('on');
+  document.getElementById('gpsStatus').textContent = '待機中';
+  document.getElementById('gpsAcc').textContent = '';
+  document.getElementById('timer').classList.remove('on');
+  document.getElementById('timer').textContent = '00:00';
+  if (full) {
+    document.getElementById('liveKm').textContent = '0.000';
+    document.getElementById('liveHint').textContent = 'GPS開始 で計測を始める';
+  }
+  renderGpsBtns('idle');
+}
+
+function renderGpsBtns(state) {
+  const el = document.getElementById('gpsBtns');
+  if (state === 'idle')
+    el.innerHTML = `<button class="btn btn-green" onclick="startGPS()">▶ GPS開始</button>`;
+  else if (state === 'tracking')
+    el.innerHTML = `<button class="btn btn-ghost" onclick="pauseGPS()">⏸ 一時停止</button>
+                    <button class="btn btn-red"   onclick="stopGPS()">⏹ 停止・保存</button>`;
+  else
+    el.innerHTML = `<button class="btn btn-green" onclick="resumeGPS()">▶ 再開</button>
+                    <button class="btn btn-red"   onclick="stopGPS()">⏹ 停止・保存</button>`;
+}
+
+/* ═══ MANUAL ═══ */
+function addManual() {
+  const inp = document.getElementById('manInput');
+  const km = parseFloat(inp.value);
+  if (!km || km <= 0)   { toast('⚠️ 正しい距離を入力してください'); return; }
+  if (km > 999)         { toast('⚠️ 一度に 999 km 以上は入力できません'); return; }
+  inp.value = '';
+  addRecord(km, 'manual');
+}
+
+/* ═══ RECORD ═══ */
+function addRecord(km, type) {
+  const prev = data.total;
+  const next = prev + km;
+
+  // Find newly reached cities
+  const newCities = ROUTES.filter(r => r.km > 0 && prev < r.km && next >= r.km);
+
+  data.total = next;
+  const now = new Date();
+  data.records.unshift({
+    id: Date.now().toString(36),
+    date: now.toLocaleDateString('ja-JP', { year:'numeric', month:'2-digit', day:'2-digit' }),
+    time: now.toLocaleTimeString('ja-JP', { hour:'2-digit', minute:'2-digit' }),
+    km,
+    type,
+    cities: newCities.map(c => c.flag + ' ' + c.city),
+  });
+  save();
+  refreshUI();
+  renderHist();
+  toast(`✅ ${fmtKm(km)} km を記録しました`);
+  if (newCities.length) {
+    achQueue.push(...newCities);
+    showNextAch();
+  }
+}
+
+/* ═══ UI ═══ */
+function refreshUI() {
+  const t = data.total;
+  document.getElementById('kmBadge').textContent = fmtKm(t) + ' km';
+  document.getElementById('stTotal').textContent = fmtKm(t);
+
+  const reached = ROUTES.filter(r => r.km > 0 && t >= r.km).length;
+  document.getElementById('stCities').textContent = reached;
+  document.getElementById('stSessions').textContent = data.records.length;
+  const avg = data.records.length ? (t / data.records.length) : 0;
+  document.getElementById('stAvg').textContent = fmtKm(avg);
+
+  // Current city
+  let ci = 0;
+  for (let i = ROUTES.length - 1; i >= 0; i--) { if (t >= ROUTES[i].km) { ci = i; break; } }
+  const cur = ROUTES[ci];
+  document.getElementById('curFlag').textContent = cur.flag;
+  document.getElementById('curCity').textContent = cur.city;
+  document.getElementById('curSub').textContent =
+    t >= 20000 ? '🎉 世界一周達成！' : (ci === 0 ? cur.sub : `累積 ${fmtKm(t)} km 地点`);
+
+  // Progress bar
+  const nxt = ROUTES[ci + 1];
+  const fill = document.getElementById('progFill');
+  if (nxt) {
+    const pct = Math.min(((t - cur.km) / (nxt.km - cur.km)) * 100, 100);
+    fill.style.width = pct + '%';
+    fill.classList.toggle('has-progress', pct > 0.5);
+    document.getElementById('progFrom').textContent = cur.flag + ' ' + cur.city;
+    document.getElementById('progTo').textContent   = nxt.flag + ' ' + nxt.city;
+    const rem = Math.max(nxt.km - t, 0);
+    document.getElementById('progText').innerHTML =
+      `次の目的地まで <strong>${fmtKm(rem)}</strong> km`;
+  } else {
+    fill.style.width = '100%';
+    fill.classList.add('has-progress');
+    document.getElementById('progFrom').textContent = '🌏 世界一周完了！';
+    document.getElementById('progTo').textContent   = '';
+    document.getElementById('progText').textContent = '🎉 おめでとうございます！';
+  }
+
+  // Route dots
+  const dots = document.getElementById('routeDots');
+  dots.innerHTML = ROUTES.map((r, i) => {
+    let cls = 'rdot';
+    if (t >= r.km) cls += ' reached';
+    if (i === ci)  cls += ' current';
+    return `<div class="${cls}"><div class="rdot-flag">${r.flag}</div><div class="rdot-name">${r.city}</div></div>`;
+  }).join('');
+  // Scroll current dot into view
+  const curDot = dots.children[ci];
+  if (curDot) curDot.scrollIntoView({ inline:'center', behavior:'smooth', block:'nearest' });
+}
+
+function renderHist() {
+  const el = document.getElementById('histList');
+  if (!data.records.length) {
+    el.innerHTML = `<div class="hist-empty"><span class="ei">🚶</span>まだ記録がありません。<br>歩いて世界を旅しよう！</div>`;
+    return;
+  }
+  el.innerHTML = data.records.map(r => {
+    const icon = r.type === 'gps' ? '📍' : '✏️';
+    const badges = (r.cities||[]).map(c => `<span class="city-badge">${c}</span>`).join('');
+    return `<div class="hist-item">
+      <div class="hist-icon">${icon}</div>
+      <div class="hist-info">
+        <div class="hist-date">${r.date} ${r.time}</div>
+        <div class="hist-km">+${r.km.toFixed(2)} km</div>
+        ${badges ? `<div class="hist-cities">${badges}</div>` : ''}
+        <div class="hist-type">${r.type === 'gps' ? 'GPS記録' : '手動入力'}</div>
+      </div>
+      <button class="del-btn" onclick="delRecord('${r.id}')" aria-label="削除">✕</button>
+    </div>`;
+  }).join('');
+}
+
+/* ═══ ACHIEVEMENT ═══ */
+function showNextAch() {
+  if (achBusy || !achQueue.length) return;
+  achBusy = true;
+  const c = achQueue.shift();
+  document.getElementById('achFlag').textContent = c.flag;
+  document.getElementById('achCity').textContent = c.city;
+  document.getElementById('achSub').textContent  = c.km === 20000
+    ? '20,000 km の旅が完結しました！🎊'
+    : `累積 ${c.km.toLocaleString('ja-JP')} km 到達！`;
+  document.getElementById('achOverlay').style.display = 'flex';
+  confetti();
+}
+
+function closeAch() {
+  document.getElementById('achOverlay').style.display = 'none';
+  achBusy = false;
+  if (achQueue.length) setTimeout(showNextAch, 350);
+}
+
+function confetti() {
+  const wrap = document.getElementById('confetti');
+  wrap.innerHTML = '';
+  const cols = ['#4f46e5','#818cf8','#f59e0b','#fcd34d','#22c55e','#ef4444','#60a5fa','#f472b6'];
+  for (let i = 0; i < 70; i++) {
+    const el = document.createElement('div');
+    el.className = 'cpiece';
+    const sz = Math.random()*8 + 4;
+    el.style.cssText = `
+      left:${Math.random()*100}vw;
+      width:${sz}px; height:${sz}px;
+      background:${cols[Math.floor(Math.random()*cols.length)]};
+      border-radius:${Math.random()>.5?'50%':'3px'};
+      animation-duration:${Math.random()*2+2}s;
+      animation-delay:${Math.random()*0.6}s;
+    `;
+    wrap.appendChild(el);
+    setTimeout(() => el.remove(), 4500);
+  }
+}
+
+/* ═══ HELPERS ═══ */
+function fmtKm(km) {
+  if (km >= 10000) return Math.round(km).toLocaleString('ja-JP');
+  if (km >= 100)   return km.toFixed(1);
+  return km.toFixed(2);
+}
+
+let toastTimer;
+function toast(msg, ms=2800) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+}
+
+function goTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+function delRecord(id) {
+  const r = data.records.find(x => x.id === id);
+  if (!r) return;
+  if (!confirm(`この記録（${r.km.toFixed(2)} km）を削除しますか？`)) return;
+  data.total = Math.max(0, data.total - r.km);
+  data.records = data.records.filter(x => x.id !== id);
+  save(); refreshUI(); renderHist();
+  toast('🗑️ 記録を削除しました');
+}
+
+function clearAll() {
+  if (!data.records.length) { toast('記録がありません'); return; }
+  if (!confirm('すべての記録をリセットします。この操作は取り消せません。')) return;
+  data = { total:0, records:[] };
+  save(); refreshUI(); renderHist();
+  toast('🗑️ リセットしました');
+}
+
+/* ═══ EVENT LISTENERS ═══ */
+document.getElementById('manInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); addManual(); }
+});
+
+/* ═══ SERVICE WORKER ═══ */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () =>
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW:', err))
+  );
+}
+
+/* ═══ INIT ═══ */
+refreshUI();
+renderHist();
+</script>
+</body>
+</html>

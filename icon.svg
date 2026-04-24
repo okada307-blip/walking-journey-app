@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a1040"/>
+      <stop offset="100%" stop-color="#0a0e27"/>
+    </linearGradient>
+    <linearGradient id="gl" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="115" fill="url(#bg)"/>
+  <!-- Globe -->
+  <circle cx="256" cy="240" r="155" fill="#131836" stroke="url(#gl)" stroke-width="12"/>
+  <!-- Latitude lines -->
+  <ellipse cx="256" cy="240" rx="155" ry="60" fill="none" stroke="#4f46e5" stroke-width="7" opacity="0.45"/>
+  <line x1="101" y1="240" x2="411" y2="240" stroke="#4f46e5" stroke-width="7" opacity="0.45"/>
+  <!-- Longitude -->
+  <ellipse cx="256" cy="240" rx="82" ry="155" fill="none" stroke="#4f46e5" stroke-width="5" opacity="0.3"/>
+  <!-- Route path -->
+  <path d="M162 298 Q215 165 334 195" fill="none" stroke="#f59e0b" stroke-width="11" stroke-linecap="round" stroke-dasharray="16,11"/>
+  <!-- Start dot (green) -->
+  <circle cx="162" cy="298" r="19" fill="#22c55e"/>
+  <!-- End pin (gold) -->
+  <circle cx="334" cy="195" r="26" fill="#f59e0b"/>
+  <circle cx="334" cy="195" r="13" fill="#0a0e27"/>
+  <!-- Bottom label bar -->
+  <rect x="126" y="440" width="260" height="42" rx="21" fill="#4f46e5" opacity="0.25"/>
+  <rect x="146" y="453" width="220" height="16" rx="8" fill="#818cf8" opacity="0.4"/>
+</svg>
